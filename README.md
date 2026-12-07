@@ -6,13 +6,9 @@ The policy chosen on validation had expected test utility of 0.6718 in the simul
 
 ## How offers enter the comparison
 
-1. **Record the decision.** Preserve the full randomized logging distribution, selected action, context, outcome, and zone-day identifier.
-2. **Refuse unsupported comparisons.** Check every target context/action pair for zero support and excessive importance ratios, then require effective sample size. Do not silently discard unsupported rows.
-3. **Separate selection from evaluation.** Use four group-disjoint reward-model folds on validation data to select one of five predefined policies. Freeze the selection before evaluating the later test period.
-4. **Show competing estimators.** Report IPS, self-normalized IPS, clipped IPS, and doubly robust estimates with paired cluster uncertainty. Keep simulator oracle values isolated as diagnostics.
-5. **Recommend a trial, not a launch.** State what the simulated result cannot answer, including interference, carryover, and distribution change.
+Each logged event records the offer, the probability it had under the randomized logger, the observed outcome and its zone-day. If the proposed policy asks for an offer the logger never made available, the evaluator refuses the estimate. It also checks importance ratios and effective sample size.
 
-The actual reward model is scikit-learn's `HistGradientBoostingRegressor`. Its input is six decision-time context fields plus action encoding. Oracle expected rewards never enter model fitting or policy selection.
+Four reward-model folds keep zone-days together while comparing five policies on validation. Each fold uses a histogram gradient booster on six decision-time fields and an action encoding. The selected offer policy stays frozen for the later test period. IPS, self-normalized IPS, clipped IPS and doubly robust estimates all use the same events. Simulator oracle values enter only after selection. [Group assignments](results/crossfit_audit.json) · [Frozen choice](results/selection.json)
 
 ## What the experiment found
 
@@ -72,10 +68,10 @@ For stable runtimes, set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1` in the
 
 The synthetic logger is randomized and its propensities are known. Real logs require verified randomization or a defensible identification argument. There is no interference, shopper capacity coupling, incentive carryover, or adaptive logging here. The six-feature environment is stationary; the temporal split does not prove robustness under drift. The bootstrap assumes independent zone-days and holds nuisance fits fixed. Intervals for the five descriptive policy estimates are not simultaneous confidence bands.
 
-The next step would be a prospectively designed, adequately powered randomized marketplace trial with spillover boundaries, guardrails, and a predeclared analysis plan. This repository does not run such a trial.
+A marketplace trial would need to measure whether offers to one shopper change what other shoppers see. The simulated logger treats zone-days as independent and leaves that interaction unmeasured.
 
 ## References and authorship
 
-The estimators follow the definitions in [Dudik, Langford and Li, 2011](https://arxiv.org/abs/1103.4601), [Swaminathan and Joachims, 2015](https://proceedings.mlr.press/v37/swaminathan15.html), and [the self-normalized estimator paper](https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html). This implementation, simulator, contracts, and experiments are original; paper code was not copied.
+The estimators follow the definitions in [Dudik, Langford and Li, 2011](https://arxiv.org/abs/1103.4601), [Swaminathan and Joachims, 2015](https://proceedings.mlr.press/v37/swaminathan15.html), and [the self-normalized estimator paper](https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html).
 
 [Project provenance and experimental scope](docs/provenance.md) · [MIT license](LICENSE)
