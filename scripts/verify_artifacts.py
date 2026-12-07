@@ -1,4 +1,4 @@
-"""Verify checked-in bytes without unpickling the model."""
+"""Verify the checked-in simulator artifacts and source."""
 from pathlib import Path
 import hashlib
 import json

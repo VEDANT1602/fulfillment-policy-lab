@@ -3,7 +3,6 @@ from pathlib import Path
 import csv
 import hashlib
 import json
-import pickle
 import platform
 import sys
 import numpy as np
@@ -42,8 +41,6 @@ def main():
     dump(ROOT / "results/selection.json", selection)
     model_data = subset(data, data["split"] != "test")
     model = fit(model_data)
-    with (ROOT / "models/reward_model.pkl").open("wb") as f:
-        pickle.dump(model, f, protocol=4)
     qtest = predict_all(model, test["x"])
     # All candidates are reported descriptively; selected policy stays frozen.
     test_results, all_scores = {}, {}
@@ -83,7 +80,7 @@ def main():
     }
     dump(ROOT / "results/metrics.json", result)
     dump(ROOT / "results/crossfit_audit.json", audit)
-    frozen = ["data/logged_offers.csv", "data/oracle_diagnostic_only.csv", "models/reward_model.pkl", "results/selection.json", "results/test_scores.csv", "results/metrics.json", "results/crossfit_audit.json"]
+    frozen = ["data/logged_offers.csv", "data/oracle_diagnostic_only.csv", "results/selection.json", "results/test_scores.csv", "results/metrics.json", "results/crossfit_audit.json"]
     manifest = {"sha256": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in frozen}, "source_sha256": {str(p.relative_to(ROOT)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT / "src").rglob("*.py")) + [Path(__file__)]}}
     dump(ROOT / "results/manifest.json", manifest)
     print(json.dumps({"selected": selected, "test": test_results[selected], "difference": result["selected_vs_no_incentive"], "unsupported": unsupported}, indent=2))

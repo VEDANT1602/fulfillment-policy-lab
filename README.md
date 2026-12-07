@@ -1,77 +1,42 @@
 # Fulfillment Policy Lab
 
-A marketplace observes the outcome only for the offer it sends. With 9,600 fictional offers across 240 zone-days, this experiment tests how far those partial observations support a different offer policy.
+On 773,633 held-out ZOZOTOWN impressions, I estimated that showing items uniformly would earn **5.175 clicks per 1,000**. A separate randomized arm measured **5.111** after matching the four days’ traffic mix. The largest importance weight was 5,882.
 
-The policy chosen on validation had expected test utility of 0.6718 in the simulator. A different predefined policy reached 0.7056. The oracle values were opened for diagnosis after selection. The selection record and event scores make it possible to check that ordering. [Frozen selection](results/selection.json) · [Cross-fitting audit](results/crossfit_audit.json) · [Test scores](results/test_scores.csv)
+![Daily estimates and observed randomized clicks per 1,000 impressions, November 27–30, 2019](results/open-bandit/daily-ctr.png)
 
-## How offers enter the comparison
+I picked the leftmost slot of the men's campaign because the dataset records the probability of showing an item in a particular position. There were 34 eligible items. ZOZOTOWN ran both recommendation policies at the same time, so I could check an estimate from the Thompson-sampling arm against clicks from people who actually saw uniform recommendations. [Open Bandit Dataset](https://research.zozo.com/data.html) · [Study and estimators](docs/open-bandit.md)
 
-Each logged event records the offer, the probability it had under the randomized logger, the observed outcome and its zone-day. If the proposed policy asks for an offer the logger never made available, the evaluator refuses the estimate. It also checks importance ratios and effective sample size.
+The four-day average hides what went wrong on November 27. The estimate was 6.11 clicks per 1,000 that day. The randomized arm recorded 88 clicks in 22,052 impressions, or 3.99 per 1,000. Across the full test period, reweighting left an effective sample size of just 2,484. I’d want more randomized traffic for the rarely shown items before relying on this comparison to choose a policy. [Daily counts and estimates](results/open-bandit/metrics.json) · [Aggregated data](results/open-bandit/counts.csv)
 
-Four reward-model folds keep zone-days together while comparing five policies on validation. Each fold uses a histogram gradient booster on six decision-time fields and an action encoding. The selected offer policy stays frozen for the later test period. IPS, self-normalized IPS, clipped IPS and doubly robust estimates all use the same events. Simulator oracle values enter only after selection. [Group assignments](results/crossfit_audit.json) · [Frozen choice](results/selection.json)
+## What happens with fulfillment offers?
 
-## What the experiment found
+For grocery offers I can choose which counterfactuals to hide and then check the answer. The simulator records 9,600 fictional offers across 240 zone-days. I fit a reward model, ranked five offer policies on validation and froze the winner before evaluating the final 60 zone-days.
 
-The validation stage selected **`modest_offer`**. The test stage used 2,400 offers in 60 unseen zone-days.
+The selected modest offer improved estimated utility by 0.1533 over sending no incentive (95% paired zone-day interval 0.1071 to 0.1946). The simulator's hidden outcomes exposed a selection miss. The high offer had expected utility 0.7056, ahead of the selected offer's 0.6718. For a premium offer that the logger never sent, the evaluator refused to produce an estimate. Utility combines completion and an assumed cost. These numbers apply to the simulator. [Experiment design](docs/case-study.md) · [Selection record](results/selection.json) · [Test scores](results/test_scores.csv)
 
-| Test result for the frozen policy | Measured value |
-|---|---:|
-| Doubly robust utility | 0.6554 |
-| 95% zone-day cluster interval | [0.6129, 0.6967] |
-| Paired DR difference versus no incentive | +0.1533 |
-| 95% paired difference interval | [+0.1071, +0.1946] |
-| Effective sample size | 749.6 |
-| Matching logged offers | 837 / 2,400 |
-| Maximum possible importance ratio | 4.348 |
+## Reproduce the runs
 
-These are **arbitrary utility units**, not revenue, dollars, completion-rate points, or a measured business lift.
+The retail analysis uses Python 3.11's standard library. To recompute it offline from the published aggregate counts, run:
 
-The result also exposes two failures worth retaining:
+~~~sh
+python scripts/open_bandit.py --counts results/open-bandit/counts.csv
+~~~
 
-- **Validation selection missed the simulator's best predefined policy.** `high_offer` has higher expected test utility in the isolated oracle diagnostic (0.7056 versus 0.6718 for the selected policy). I kept the frozen selection rather than promoting the winner after seeing test data. One validation period is not a guarantee of optimality.
-- **Clipping can move the answer substantially.** For `high_offer`, test IPS is 0.5657 and clipped IPS is 0.3804 at a weight cap of 5; DR is 0.6960. Clipping trades variance for bias. It is not an automatic correction.
+To repeat the extraction from ZOZO's full archive (413 MB), run the command below. It checks the SHA-256 digest, streams the two campaign files, and saves day, item, propensity and click counts. The archive stays in the local cache. The daily figure can be regenerated with Python and Matplotlib 3.7.3.
 
-The intentionally unsupported `premium` policy assigns probability to an offer the logger never explored. The evaluator returns **no estimate**, with a specific refusal reason.
+~~~sh
+python scripts/open_bandit.py --fetch
+python -m pip install matplotlib==3.7.3
+python scripts/plot_open_bandit.py
+~~~
 
-See [the case study](docs/case-study.md), [raw metrics](results/metrics.json), [policy selection record](results/selection.json), and [per-event test scores](results/test_scores.csv).
+The fulfillment simulation trains its reward model in memory from the seed and pinned dependencies. Set OMP_NUM_THREADS and OPENBLAS_NUM_THREADS to 1 for a predictable CPU runtime.
 
-## Run it locally
-
-Python 3.11, CPU only. No API keys, paid services, cloud account, or GPU.
-
-```bash
-python -m venv .venv
-# Activate .venv for your shell, then:
+~~~sh
 python -m pip install -r requirements.txt
+python scripts/run.py
 python scripts/verify_artifacts.py
 python -m unittest discover -s tests -v
-python scripts/run.py
-```
+~~~
 
-For stable runtimes, set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1` in the invoking shell. `scripts/run.py` deterministically regenerates the synthetic log, fits five nuisance models, selects the policy, evaluates test data, and refreshes the artifact manifest. It completes locally without external calls. Small floating-point differences across platforms are possible.
-
-## Repository map
-
-| Path | Purpose |
-|---|---|
-| `src/fulfillment_policy/data.py` | Seeded original simulator and feature boundary |
-| `src/fulfillment_policy/model.py` | Actual reward learner, predefined policies, group cross-fitting |
-| `src/fulfillment_policy/evaluation.py` | Support/ESS gates, estimators, cluster bootstrap |
-| `data/logged_offers.csv` | Observable decision log |
-| `data/oracle_diagnostic_only.csv` | Isolated simulator expected rewards; never a feature |
-| `models/reward_model.pkl` | Fitted final nuisance model, generated by the run script |
-| `results/crossfit_audit.json` | Explicit training/held-out group membership |
-| `results/manifest.json` | SHA-256 commitments for data, model, results, and core source |
-| `tests/test_contracts.py` | Analytical estimator answers, overlap, leakage, malformed inputs, artifact integrity |
-
-## Limits and next decision
-
-The synthetic logger is randomized and its propensities are known. Real logs require verified randomization or a defensible identification argument. There is no interference, shopper capacity coupling, incentive carryover, or adaptive logging here. The six-feature environment is stationary; the temporal split does not prove robustness under drift. The bootstrap assumes independent zone-days and holds nuisance fits fixed. Intervals for the five descriptive policy estimates are not simultaneous confidence bands.
-
-A marketplace trial would need to measure whether offers to one shopper change what other shoppers see. The simulated logger treats zone-days as independent and leaves that interaction unmeasured.
-
-## References and authorship
-
-The estimators follow the definitions in [Dudik, Langford and Li, 2011](https://arxiv.org/abs/1103.4601), [Swaminathan and Joachims, 2015](https://proceedings.mlr.press/v37/swaminathan15.html), and [the self-normalized estimator paper](https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html).
-
-[Project provenance and experimental scope](docs/provenance.md) · [MIT license](LICENSE)
+[Data sources, credits and project history](docs/provenance.md) · [MIT code license](LICENSE)

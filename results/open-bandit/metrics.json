@@ -1,0 +1,81 @@
+{
+  "reference_archive_sha256": "e8ec18196582a5937381a1776382ca940689b90a18d2dcd1fb635be6df614d78",
+  "campaign": "men",
+  "position": 1,
+  "catalog_size": 34,
+  "first_evaluation_day_utc": "2019-11-27",
+  "fit_bts_impressions": 585245,
+  "fit_bts_clicks": 4429,
+  "test_bts_impressions": 773633,
+  "test_bts_clicks": 5416,
+  "test_random_impressions": 86266,
+  "test_random_clicks": 441,
+  "estimates": {
+    "logging_policy_ctr": 0.007000735490859361,
+    "randomized_reference_day_standardized": 0.005110993094717811,
+    "ips": 0.005491145059948466,
+    "snips": 0.005283349296424877,
+    "ips_cap_20": 0.005248828984768409,
+    "direct": 0.005985672141326836,
+    "dr": 0.0051749017542392145
+  },
+  "effective_sample_size": 2484.417241077237,
+  "observed_target_items": 34,
+  "max_observed_weight": 5882.35294117647,
+  "mean_observed_weight": 1.0393303095943702,
+  "impressions_over_cap": 3557,
+  "daily": [
+    {
+      "day": "2019-11-27",
+      "impressions": 199393,
+      "clicks": 1323,
+      "sum_w": 201280.76064035785,
+      "sum_w2": 3316357.5872577634,
+      "sum_w_click": 1222.8520747879497,
+      "sum_capped_w_click": 1157.350023700135,
+      "n_w_over_20": 921,
+      "sum_dr": 1217.3578998813905,
+      "random_impressions": 22052,
+      "random_clicks": 88
+    },
+    {
+      "day": "2019-11-28",
+      "impressions": 202740,
+      "clicks": 1434,
+      "sum_w": 201369.85392650514,
+      "sum_w2": 7528886.595556137,
+      "sum_w_click": 934.5762196469974,
+      "sum_capped_w_click": 910.6256375743633,
+      "n_w_over_20": 984,
+      "sum_dr": 979.3518038943303,
+      "random_impressions": 22678,
+      "random_clicks": 129
+    },
+    {
+      "day": "2019-11-29",
+      "impressions": 183001,
+      "clicks": 1163,
+      "sum_w": 216808.5191172201,
+      "sum_w2": 246573289.96820247,
+      "sum_w_click": 903.6449863307425,
+      "sum_capped_w_click": 856.5056294842702,
+      "n_w_over_20": 760,
+      "sum_dr": 599.1172936861703,
+      "random_impressions": 20547,
+      "random_clicks": 89
+    },
+    {
+      "day": "2019-11-30",
+      "impressions": 188499,
+      "clicks": 1496,
+      "sum_w": 184601.09171833924,
+      "sum_w2": 2808627.1263971305,
+      "sum_w_click": 1187.057745397416,
+      "sum_capped_w_click": 1136.1860232145673,
+      "n_w_over_20": 892,
+      "sum_dr": 1207.647771375479,
+      "random_impressions": 20989,
+      "random_clicks": 135
+    }
+  ]
+}

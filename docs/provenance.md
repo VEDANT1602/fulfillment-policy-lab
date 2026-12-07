@@ -1,9 +1,9 @@
-# Provenance and claim boundary
+# Sources and authorship
 
-This independent portfolio project was built for Vedant Thaker with AI-assisted implementation, documentation, and review. The simulator, estimator implementation, integration, tests, and reports were created for this repository. It is new work, not a reconstruction of an employer system.
+Vedant Thaker directs this independent portfolio project. Its implementation, documentation and review included AI assistance. The synthetic fulfillment study and the public recommendation study answer different questions. Neither experiment measures an employer's or client's results.
 
-Technical themes align with production ML and marketplace decision engineering. A supplied practice resume and the [Instacart Senior Machine Learning Engineer, Fulfillment posting](https://www.instacart.careers/job?gh_jid=8240305) helped choose the scope. They are not data sources or verification of historical accomplishments. No claim in this repository attributes these results to Instacart, CSAA, Ace, Rapido, or any client.
+A practice résumé and an [Instacart fulfillment engineering role](https://www.instacart.careers/job?gh_jid=8240305) informed the choice of the offer problem. All 9,600 offers, rewards and operating conditions in that study come from the seeded simulator.
 
-The value of a policy, the confidence interval, the overlap diagnostics, and model error all refer to a single seeded synthetic experiment. The oracle is available only because this is a simulator. There is no cloud deployment, paid model/API call, real marketplace trial, external performance measurement, or claim of human-only authorship.
+The recommendation experiment uses ZOZO Research's Open Bandit Dataset, version 1.0. Yuta Saito, Shunsuke Aihara, Megumi Matsutani and Yusuke Narita describe the original data collection. The released counts aggregate the authors' impression records by logging policy, UTC day, item and chosen-action propensity. ZOZO's data and those derived counts are available under CC BY 4.0. [Original study](https://arxiv.org/abs/2008.07146) · [Dataset](https://research.zozo.com/data.html) · [Data license](https://creativecommons.org/licenses/by/4.0/)
 
-Research references inform estimator definitions. No third-party implementation was copied. Dependencies retain their own licenses; original repository code is MIT licensed.
+The repository's code is MIT licensed. Dependencies carry their own licenses. The estimators use the definitions in [Dudík, Langford and Li](https://arxiv.org/abs/1103.4601), [Swaminathan and Joachims](https://proceedings.mlr.press/v37/swaminathan15.html), and [their self-normalized estimator paper](https://papers.nips.cc/paper/2015/hash/39027dfad5138c9ca0c474d71db915c3-Abstract.html).
